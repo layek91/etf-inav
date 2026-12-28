@@ -1,44 +1,44 @@
 {
-  "updated_at": "28-12-2026 01:37 PM IST",
+  "updated_at": "28-12-2026 02:42 PM IST",
   "data": [
     {
       "symbol": "NIFTYBEES",
-      "ltp": 288.86,
+      "ltp": 288.65,
       "inav": 288.53
     },
     {
       "symbol": "JUNIORBEES",
-      "ltp": 775.48,
+      "ltp": 774.8,
       "inav": 776.48
     },
     {
       "symbol": "MIDCAPIETF",
-      "ltp": 23.1,
+      "ltp": 23.08,
       "inav": 23.11
     },
     {
       "symbol": "HDFCSML250",
-      "ltp": 179.08,
+      "ltp": 179.14,
       "inav": 180.33
     },
     {
       "symbol": "GROWWMOM50",
-      "ltp": 11.02,
+      "ltp": 10.99,
       "inav": 11.11
     },
     {
       "symbol": "TATAGOLD",
-      "ltp": 12.04,
+      "ltp": 12.05,
       "inav": 12.13
     },
     {
       "symbol": "LIQUIDCASE",
-      "ltp": 117.68,
+      "ltp": 117.67,
       "inav": 117.66
     },
     {
       "symbol": "MON100",
-      "ltp": 281.46,
+      "ltp": 281.94,
       "inav": 283.5
     }
   ]
