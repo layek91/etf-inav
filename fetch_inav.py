@@ -1,5 +1,5 @@
-import requests
 import json
+import yfinance as yf
 from datetime import datetime, timezone, timedelta
 
 SYMBOLS = [
@@ -7,31 +7,19 @@ SYMBOLS = [
     "GROWWMOM50", "TATAGOLD", "LIQUIDCASE", "MON100"
 ]
 
-def get_nse_session():
-    session = requests.Session()
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-        "Accept": "application/json",
-        "Accept-Language": "en-US,en;q=0.9",
-        "Referer": "https://www.nseindia.com/"
-    }
-    session.headers.update(headers)
-    # কুকি পাওয়ার জন্য হোমপেজে একবার হিট
-    session.get("https://www.nseindia.com", timeout=10)
-    return session
-
 def fetch_etf_data():
-    session = get_nse_session()
     results = []
     for sym in SYMBOLS:
+        ticker_sym = f"{sym}.NS"
         try:
-            url = f"https://www.nseindia.com/api/quote-equity?symbol={sym}"
-            res = session.get(url, timeout=10)
-            data = res.json()
-            price_info = data.get("priceInfo", {})
-            ltp = price_info.get("lastPrice", 0)
-            # NSE-এর iNAV ফিল্ড সাধারণত 'iNavValue' নামে থাকে
-            inav = price_info.get("iNavValue") or data.get("metadata", {}).get("iNavValue") or ltp
+            t = yf.Ticker(ticker_sym)
+            # লাইভ বাজারদর (LTP) নেওয়া
+            fast = t.fast_info
+            ltp = fast.get("lastPrice") or fast.get("previousClose") or 0
+            # Yahoo Finance-এ ETF-এর navPrice (যদি না থাকে তবে previousClose)
+            info = t.info or {}
+            inav = info.get("navPrice") or info.get("previousClose") or ltp
+
             results.append({
                 "symbol": sym,
                 "ltp": round(float(ltp), 2),
