@@ -1,14 +1,14 @@
 {
-  "updated_at": "28-12-2026 02:42 PM IST",
+  "updated_at": "28-12-2026 03:44 PM IST",
   "data": [
     {
       "symbol": "NIFTYBEES",
-      "ltp": 288.65,
+      "ltp": 288.94,
       "inav": 288.53
     },
     {
       "symbol": "JUNIORBEES",
-      "ltp": 774.8,
+      "ltp": 774.22,
       "inav": 776.48
     },
     {
@@ -18,17 +18,17 @@
     },
     {
       "symbol": "HDFCSML250",
-      "ltp": 179.14,
+      "ltp": 179.15,
       "inav": 180.33
     },
     {
       "symbol": "GROWWMOM50",
-      "ltp": 10.99,
+      "ltp": 11.12,
       "inav": 11.11
     },
     {
       "symbol": "TATAGOLD",
-      "ltp": 12.05,
+      "ltp": 12.04,
       "inav": 12.13
     },
     {
@@ -38,7 +38,7 @@
     },
     {
       "symbol": "MON100",
-      "ltp": 281.94,
+      "ltp": 280.76,
       "inav": 283.5
     }
   ]
