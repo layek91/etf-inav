@@ -1,41 +1,98 @@
 import json
-import yfinance as yf
-from datetime import datetime, timezone, timedelta
+import os
+from datetime import datetime, timedelta, timezone
+import requests
 
-SYMBOLS = [
-    "NIFTYBEES", "JUNIORBEES", "MIDCAPIETF", "HDFCSML250",
-    "GROWWMOM50", "TATAGOLD", "LIQUIDCASE", "MON100"
+ETFS = [
+    "NIFTYBEES",
+    "JUNIORBEES",
+    "MIDCAPIETF",
+    "HDFCSML250",
+    "GROWWMOM50",
+    "TATAGOLD",
+    "LIQUIDCASE",
+    "MON100",
 ]
 
-def fetch_etf_data():
-    results = []
-    for sym in SYMBOLS:
-        ticker_sym = f"{sym}.NS"
-        try:
-            t = yf.Ticker(ticker_sym)
-            # লাইভ বাজারদর (LTP) নেওয়া
-            fast = t.fast_info
-            ltp = fast.get("lastPrice") or fast.get("previousClose") or 0
-            # Yahoo Finance-এ ETF-এর navPrice (যদি না থাকে তবে previousClose)
-            info = t.info or {}
-            inav = info.get("navPrice") or info.get("previousClose") or ltp
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Referer": "https://www.nseindia.com/market-data/exchange-traded-funds-etf",
+}
 
-            results.append({
-                "symbol": sym,
-                "ltp": round(float(ltp), 2),
-                "inav": round(float(inav), 2)
-            })
-        except Exception as e:
-            print(f"Error fetching {sym}: {e}")
-            results.append({"symbol": sym, "ltp": 0, "inav": 0})
+def send_telegram_alert(message):
+    token = os.environ.get("TELEGRAM_TOKEN")
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID")
+    if not token or not chat_id:
+        print("Telegram credentials not set. Skipping alert.")
+        return
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    payload = {"chat_id": chat_id, "text": message, "parse_mode": "HTML"}
+    try:
+        requests.post(url, data=payload, timeout=10)
+    except Exception as e:
+        print("Telegram Error:", e)
+
+def fetch_nse_etfs():
+    session = requests.Session()
+    session.headers.update(HEADERS)
+    try:
+        session.get("https://www.nseindia.com", timeout=10)
+        res = session.get("https://www.nseindia.com/api/etf", timeout=15)
+        res.raise_for_status()
+        raw_data = res.json().get("data", [])
+    except Exception as e:
+        print("NSE Fetch Error:", e)
+        raw_data = []
+
+    lookup = {row.get("symbol"): row for row in raw_data if row.get("symbol")}
+    results = []
+    alerts = []
+
+    for sym in ETFS:
+        row = lookup.get(sym, {})
+        ltp = row.get("ltP")
+        inav = row.get("nav") or row.get("iNav")
+
+        try:
+            ltp_val = float(str(ltp).replace(",", "")) if ltp not in (None, "-", "") else None
+            inav_val = float(str(inav).replace(",", "")) if inav not in (None, "-", "") else None
+        except ValueError:
+            ltp_val, inav_val = None, None
+
+        diff_percent = None
+        if ltp_val and inav_val and inav_val > 0:
+            diff_percent = round(((ltp_val - inav_val) / inav_val) * 100, 2)
+            # iNAV থেকে 1% বা তার বেশি নিচে নামলে Buy Signal
+            if diff_percent <= -1.0:
+                alerts.append(
+                    f"🚨 <b>BUY SIGNAL: {sym}</b>\n"
+                    f"📉 ডিসকাউন্ট: <b>{diff_percent:.2f}%</b>\n"
+                    f"💰 মার্কেট প্রাইস (LTP): ₹{ltp_val}\n"
+                    f"📊 iNAV প্রাইস: ₹{inav_val}"
+                )
+
+        results.append({
+            "symbol": sym,
+            "ltp": ltp_val,
+            "inav": inav_val,
+            "diff_percent": diff_percent,
+        })
+
+    if alerts:
+        send_telegram_alert("\n\n".join(alerts))
 
     ist = timezone(timedelta(hours=5, minutes=30))
+    now_str = datetime.now(ist).strftime("%d-%m-%Y %I:%M %p IST")
+
     output = {
-        "updated_at": datetime.now(ist).strftime("%d-%m-%Y %I:%M %p IST"),
-        "data": results
+        "updated_at": now_str,
+        "etfs": results,
     }
     with open("data.json", "w", encoding="utf-8") as f:
-        json.dump(output, f, indent=2)
+        json.dump(output, f, indent=2, ensure_ascii=False)
+    print(f"Updated data.json at {now_str}")
 
 if __name__ == "__main__":
-    fetch_etf_data()
+    fetch_nse_etfs()
