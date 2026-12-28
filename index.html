@@ -114,8 +114,8 @@
 
         (json.etfs || []).forEach(item => {
           const diff = item.diff_percent;
-          const isBuy = diff !== null && diff <= -1.0;
-          const isPremium = diff !== null && diff > 1.0;
+          const isBuy = diff !== null && diff <= -0.5;
+          const isPremium = diff !== null && diff > 0.5;
 
           let badgeClass = 'badge-fair';
           let badgeText = 'স্বাভাবিক';
