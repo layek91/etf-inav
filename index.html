@@ -4,252 +4,154 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ETF iNAV চেকার</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <meta name="theme-color" content="#2563eb">
   <style>
-    :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --buy-bg: #dcfce7;
-      --buy-text: #166534;
-      --wait-bg: #fee2e2;
-      --wait-text: #991b1b;
-      --primary: #2563eb;
-    }
-    * { box-sizing: border-box; }
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
       margin: 0;
-      padding: 12px;
-    }
-    .container {
-      max-width: 920px;
-      margin: auto;
-      background: var(--card);
-      padding: 18px;
-      border-radius: 14px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      padding: 16px;
     }
     .header {
       display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #334155;
+    }
+    .header img {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #3b82f6;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: #f8fafc;
+    }
+    .updated {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 16px;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid #334155;
+    }
+    .card.buy-signal {
+      border: 2px solid #22c55e;
+      background: #064e3b;
+    }
+    .card-top {
+      display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
-    h1 {
-      font-size: 1.3rem;
-      margin: 0;
-      color: var(--text);
+    .symbol {
+      font-size: 1.15rem;
+      font-weight: bold;
     }
-    .refresh-btn {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .refresh-btn:active { opacity: 0.85; }
-    .meta {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 540px;
-      font-size: 0.9rem;
-    }
-    th, td {
-      padding: 11px 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
-    th {
-      background: #f8fafc;
-      font-weight: 600;
-      color: #334155;
-    }
-    tr:last-child td { border-bottom: none; }
-    .num { text-align: right; font-variant-numeric: tabular-nums; }
     .badge {
-      padding: 4px 8px;
-      border-radius: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
       font-size: 0.78rem;
-      font-weight: 600;
-      display: inline-block;
-      white-space: nowrap;
+      font-weight: bold;
     }
-    .buy { background: var(--buy-bg); color: var(--buy-text); }
-    .wait { background: var(--wait-bg); color: var(--wait-text); }
-    .err { background: #fef3c7; color: #92400e; }
-    .link-btn {
-      color: var(--primary);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.85rem;
+    .badge-buy { background: #22c55e; color: #052e16; }
+    .badge-premium { background: #ef4444; color: #ffffff; }
+    .badge-fair { background: #334155; color: #e2e8f0; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      margin: 6px 0;
+      color: #cbd5e1;
     }
-    .link-btn:hover { text-decoration: underline; }
-    .chart-box {
-      margin-top: 22px;
-      padding: 14px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #f8fafc;
-    }
-    .footer-note {
-      margin-top: 12px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      line-height: 1.5;
-    }
+    .val { font-weight: 600; color: #f8fafc; }
+    .green { color: #4ade80; }
+    .red { color: #f87171; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <h1>📊 ETF iNAV চেকার</h1>
-      <button class="refresh-btn" onclick="loadLiveData()">🔄 রিফ্রেশ করুন</button>
-    </div>
-    <div class="meta" id="lastUpdated">ডেটা লোড হচ্ছে...</div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>ETF টিকার</th>
-            <th>NSE লিঙ্ক</th>
-            <th class="num">iNAV (₹)</th>
-            <th class="num">Present Value / LTP (₹)</th>
-            <th class="num">পার্থক্য (%)</th>
-            <th>সিদ্ধান্ত</th>
-          </tr>
-        </thead>
-        <tbody id="etfBody">
-          <tr><td colspan="6" style="text-align:center; padding:20px;">ডেটা লোড হচ্ছে...</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="chart-box">
-      <canvas id="diffChart" height="140"></canvas>
-    </div>
-
-    <div class="footer-note">
-      * <strong>সিদ্ধান্তের নিয়ম:</strong> বর্তমান দাম (LTP) যদি iNAV-এর সমান বা সর্বোচ্চ <strong>+0.10%</strong> পর্যন্ত থাকে, তবে <em>"কেনা যাবে"</em> দেখাবে। এর বেশি হলে <em>"বেশি দাম"</em> দেখাবে। কোনো ETF-এ মান <code>0</code> এলে NSE লিঙ্কে ক্লিক করে সরাসরি দেখে নিন।
+  <div class="header">
+    <img src="logo.png" alt="App Logo">
+    <div>
+      <h1>ETF iNAV চেকার</h1>
+      <div style="font-size: 0.78rem; color: #94a3b8;">iNAV থেকে ১% নিচে গেলে BUY সিগন্যাল</div>
     </div>
   </div>
 
+  <div class="updated" id="last-updated">ডেটা লোড হচ্ছে...</div>
+  <div class="card-grid" id="etf-container"></div>
+
   <script>
-    let chart;
-
-    async function loadLiveData() {
-      const updatedEl = document.getElementById("lastUpdated");
-      const tbody = document.getElementById("etfBody");
-      updatedEl.innerText = "সর্বশেষ ডেটা লোড হচ্ছে...";
-
+    async function loadData() {
       try {
-        const res = await fetch("data.json?t=" + new Date().getTime());
-        if (!res.ok) throw new Error("data.json পাওয়া যায়নি");
+        const res = await fetch('data.json?t=' + new Date().getTime());
         const json = await res.json();
 
-        updatedEl.innerText = "সর্বশেষ আপডেট: " + (json.updated_at || "অজানা");
-        renderTableAndChart(json.data || []);
+        document.getElementById('last-updated').innerText =
+          'শেষ আপডেট: ' + (json.updated_at || 'অজানা');
+
+        const container = document.getElementById('etf-container');
+        container.innerHTML = '';
+
+        (json.etfs || []).forEach(item => {
+          const diff = item.diff_percent;
+          const isBuy = diff !== null && diff <= -1.0;
+          const isPremium = diff !== null && diff > 1.0;
+
+          let badgeClass = 'badge-fair';
+          let badgeText = 'স্বাভাবিক';
+          if (isBuy) {
+            badgeClass = 'badge-buy';
+            badgeText = 'BUY সিগন্যাল';
+          } else if (isPremium) {
+            badgeClass = 'badge-premium';
+            badgeText = 'দামি (Wait)';
+          }
+
+          const diffClass = diff < 0 ? 'green' : (diff > 0 ? 'red' : '');
+          const diffSign = diff > 0 ? '+' : '';
+
+          const card = document.createElement('div');
+          card.className = 'card' + (isBuy ? ' buy-signal' : '');
+          card.innerHTML = `
+            <div class="card-top">
+              <span class="symbol">${item.symbol}</span>
+              <span class="badge ${badgeClass}">${badgeText}</span>
+            </div>
+            <div class="row"><span>মার্কেট প্রাইস (LTP):</span><span class="val">₹${item.ltp ?? '-'}</span></div>
+            <div class="row"><span>iNAV প্রাইস:</span><span class="val">₹${item.inav ?? '-'}</span></div>
+            <div class="row">
+              <span>পার্থক্য (%):</span>
+              <span class="val ${diffClass}">${diff !== null ? diffSign + diff.toFixed(2) + '%' : '-'}</span>
+            </div>
+          `;
+          container.appendChild(card);
+        });
       } catch (err) {
-        updatedEl.innerText = "ত্রুটি: data.json লোড করা যায়নি। আগে GitHub Actions রান করুন।";
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#991b1b; padding:18px;">
-          data.json ফাইলটি পাওয়া যায়নি। GitHub রিপোজিটরিতে <strong>Actions → Update ETF iNAV → Run workflow</strong> চালিয়ে দিন।
-        </td></tr>`;
+        document.getElementById('last-updated').innerText = 'ডেটা লোড করতে সমস্যা হয়েছে।';
+        console.error(err);
       }
     }
-
-    function renderTableAndChart(etfs) {
-      const tbody = document.getElementById("etfBody");
-      tbody.innerHTML = "";
-
-      const labels = [];
-      const diffs = [];
-
-      etfs.forEach(etf => {
-        const inav = Number(etf.inav) || 0;
-        const ltp = Number(etf.ltp) || 0;
-        let diff = 0;
-        let diffText = "N/A";
-        let badge = `<span class="badge err">ডেটা নেই</span>`;
-        let color = "#64748b";
-
-        if (inav > 0 && ltp > 0) {
-          diff = ((ltp - inav) / inav) * 100;
-          diffText = (diff > 0 ? "+" : "") + diff.toFixed(2) + "%";
-          if (diff <= 0.10) {
-            badge = `<span class="badge buy">কেনা যাবে</span>`;
-            color = "#166534";
-          } else {
-            badge = `<span class="badge wait">বেশি দাম</span>`;
-            color = "#991b1b";
-          }
-        }
-
-        labels.push(etf.symbol);
-        diffs.push(inav > 0 && ltp > 0 ? Number(diff.toFixed(2)) : 0);
-
-        tbody.innerHTML += `
-          <tr>
-            <td><strong>${etf.symbol}</strong></td>
-            <td><a class="link-btn" target="_blank" rel="noopener" href="https://www.nseindia.com/get-quotes/equity?symbol=${etf.symbol}">NSE ↗</a></td>
-            <td class="num">${inav > 0 ? "₹" + inav.toFixed(2) : "-"}</td>
-            <td class="num"><strong>${ltp > 0 ? "₹" + ltp.toFixed(2) : "-"}</strong></td>
-            <td class="num" style="font-weight:600; color:${color};">${diffText}</td>
-            <td>${badge}</td>
-          </tr>
-        `;
-      });
-
-      const ctx = document.getElementById("diffChart").getContext("2d");
-      if (chart) chart.destroy();
-      chart = new Chart(ctx, {
-        type: "bar",
-        data: {
-          labels: labels,
-          datasets: [{
-            label: "প্রিমিয়াম (+) / ডিসকাউন্ট (-) %",
-            data: diffs,
-            backgroundColor: diffs.map(v => v <= 0.10 ? "#22c55e" : "#ef4444"),
-            borderRadius: 6
-          }]
-        },
-        options: {
-          responsive: true,
-          plugins: {
-            legend: { display: true }
-          },
-          scales: {
-            y: {
-              beginAtZero: true,
-              ticks: {
-                callback: val => val + "%"
-              }
-            }
-          }
-        }
-      });
-    }
-
-    loadLiveData();
+    loadData();
   </script>
 </body>
 </html>
