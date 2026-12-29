@@ -1,23 +1,23 @@
 {
-  "updated_at": "29-12-2026 12:40 PM IST",
+  "updated_at": "29-12-2026 01:59 PM IST",
   "etfs": [
     {
       "symbol": "NIFTYBEES",
-      "ltp": 287.4,
+      "ltp": 287.6,
       "inav": 289.7851,
-      "diff_percent": -0.82
+      "diff_percent": -0.75
     },
     {
       "symbol": "JUNIORBEES",
-      "ltp": 773.27,
+      "ltp": 773.0,
       "inav": 777.1242,
-      "diff_percent": -0.5
+      "diff_percent": -0.53
     },
     {
       "symbol": "MIDCAPIETF",
-      "ltp": 23.12,
+      "ltp": 23.11,
       "inav": 23.1695,
-      "diff_percent": -0.21
+      "diff_percent": -0.26
     },
     {
       "symbol": "HDFCSML250",
@@ -27,27 +27,27 @@
     },
     {
       "symbol": "GROWWMOM50",
-      "ltp": 11.0,
+      "ltp": 10.98,
       "inav": 11.0281,
-      "diff_percent": -0.25
+      "diff_percent": -0.44
     },
     {
       "symbol": "TATAGOLD",
-      "ltp": 12.12,
+      "ltp": 12.11,
       "inav": 12.0652,
-      "diff_percent": 0.45
+      "diff_percent": 0.37
     },
     {
       "symbol": "LIQUIDCASE",
-      "ltp": 117.7,
+      "ltp": 117.69,
       "inav": 117.6748,
-      "diff_percent": 0.02
+      "diff_percent": 0.01
     },
     {
       "symbol": "MON100",
-      "ltp": 281.43,
+      "ltp": 281.52,
       "inav": 255.2757,
-      "diff_percent": 10.25
+      "diff_percent": 10.28
     }
   ]
 }
