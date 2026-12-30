@@ -34,6 +34,14 @@ def send_telegram_alert(message):
     except Exception as e:
         print("Telegram Error:", e)
 
+def parse_float(value):
+    try:
+        if value not in (None, "-", ""):
+            return float(str(value).replace(",", ""))
+    except ValueError:
+        pass
+    return None
+
 def fetch_nse_etfs():
     session = requests.Session()
     session.headers.update(HEADERS)
@@ -52,31 +60,29 @@ def fetch_nse_etfs():
 
     for sym in ETFS:
         row = lookup.get(sym, {})
-        ltp = row.get("ltP")
-        inav = row.get("nav") or row.get("iNav")
-
-        try:
-            ltp_val = float(str(ltp).replace(",", "")) if ltp not in (None, "-", "") else None
-            inav_val = float(str(inav).replace(",", "")) if inav not in (None, "-", "") else None
-        except ValueError:
-            ltp_val, inav_val = None, None
+        ltp_val = parse_float(row.get("ltP"))
+        inav_val = parse_float(row.get("nav") or row.get("iNav"))
+        low_52w = parse_float(row.get("wkL52") or row.get("low52"))
 
         diff_percent = None
         if ltp_val and inav_val and inav_val > 0:
             diff_percent = round(((ltp_val - inav_val) / inav_val) * 100, 2)
             # iNAV থেকে 1.5% বা তার বেশি নিচে নামলে Buy Signal
             if diff_percent <= -1.5:
+                low_text = f"₹{low_52w}" if low_52w is not None else "N/A"
                 alerts.append(
                     f"🚨 <b>BUY SIGNAL: {sym}</b>\n"
                     f"📉 ডিসকাউন্ট: <b>{diff_percent:.2f}%</b>\n"
                     f"💰 মার্কেট প্রাইস (LTP): ₹{ltp_val}\n"
-                    f"📊 iNAV প্রাইস: ₹{inav_val}"
+                    f"📊 iNAV প্রাইস: ₹{inav_val}\n"
+                    f"🔻 52-Week Low: {low_text}"
                 )
 
         results.append({
             "symbol": sym,
             "ltp": ltp_val,
             "inav": inav_val,
+            "low_52w": low_52w,
             "diff_percent": diff_percent,
         })
 
