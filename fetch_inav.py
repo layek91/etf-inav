@@ -42,6 +42,19 @@ def parse_float(value):
         pass
     return None
 
+def fetch_52w_low(session, symbol):
+    """NSE-এর quote-equity পেজ থেকে 52 Week Low সংগ্রহ করে"""
+    url = f"https://www.nseindia.com/api/quote-equity?symbol={symbol}"
+    try:
+        res = session.get(url, timeout=10)
+        if res.status_code == 200:
+            data = res.json()
+            week_hl = data.get("priceInfo", {}).get("weekHighLow", {})
+            return parse_float(week_hl.get("min"))
+    except Exception as e:
+        print(f"52W Low Fetch Error for {symbol}:", e)
+    return None
+
 def fetch_nse_etfs():
     session = requests.Session()
     session.headers.update(HEADERS)
@@ -62,7 +75,11 @@ def fetch_nse_etfs():
         row = lookup.get(sym, {})
         ltp_val = parse_float(row.get("ltP"))
         inav_val = parse_float(row.get("nav") or row.get("iNav"))
-        low_52w = parse_float(row.get("wkL52") or row.get("low52"))
+        
+        # প্রথমে /api/etf থেকে খোঁজা, না পেলে /api/quote-equity থেকে নেওয়া
+        low_52w = parse_float(row.get("wkL") or row.get("wkL52") or row.get("low52") or row.get("yearLow"))
+        if low_52w is None:
+            low_52w = fetch_52w_low(session, sym)
 
         diff_percent = None
         if ltp_val and inav_val and inav_val > 0:
