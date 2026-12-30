@@ -42,17 +42,21 @@ def parse_float(value):
         pass
     return None
 
-def fetch_52w_low(session, symbol):
-    """NSE-এর quote-equity পেজ থেকে 52 Week Low সংগ্রহ করে"""
-    url = f"https://www.nseindia.com/api/quote-equity?symbol={symbol}"
+def fetch_52w_low_yahoo(symbol):
+    """Yahoo Finance API থেকে সরাসরি 52 Week Low নেয় (কোনো বাড়তি লাইব্রেরি লাগবে না)"""
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}.NS?range=1y&interval=1d"
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+    }
     try:
-        res = session.get(url, timeout=10)
+        res = requests.get(url, headers=headers, timeout=10)
         if res.status_code == 200:
-            data = res.json()
-            week_hl = data.get("priceInfo", {}).get("weekHighLow", {})
-            return parse_float(week_hl.get("min"))
+            meta = res.json().get("chart", {}).get("result", [{}])[0].get("meta", {})
+            low = meta.get("fiftyTwoWeekLow")
+            if low is not None:
+                return round(float(low), 2)
     except Exception as e:
-        print(f"52W Low Fetch Error for {symbol}:", e)
+        print(f"Yahoo 52W Low Error for {symbol}:", e)
     return None
 
 def fetch_nse_etfs():
@@ -75,11 +79,9 @@ def fetch_nse_etfs():
         row = lookup.get(sym, {})
         ltp_val = parse_float(row.get("ltP"))
         inav_val = parse_float(row.get("nav") or row.get("iNav"))
-        
-        # প্রথমে /api/etf থেকে খোঁজা, না পেলে /api/quote-equity থেকে নেওয়া
-        low_52w = parse_float(row.get("wkL") or row.get("wkL52") or row.get("low52") or row.get("yearLow"))
-        if low_52w is None:
-            low_52w = fetch_52w_low(session, sym)
+
+        # Yahoo Finance থেকে নিশ্চিতভাবে 52-Week Low সংগ্রহ করা
+        low_52w = fetch_52w_low_yahoo(sym)
 
         diff_percent = None
         if ltp_val and inav_val and inav_val > 0:
