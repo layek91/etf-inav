@@ -64,8 +64,8 @@ def fetch_nse_etfs():
         diff_percent = None
         if ltp_val and inav_val and inav_val > 0:
             diff_percent = round(((ltp_val - inav_val) / inav_val) * 100, 2)
-            # iNAV থেকে 1% বা তার বেশি নিচে নামলে Buy Signal
-            if diff_percent <= -1.0:
+            # iNAV থেকে 1.5% বা তার বেশি নিচে নামলে Buy Signal
+            if diff_percent <= -1.5:
                 alerts.append(
                     f"🚨 <b>BUY SIGNAL: {sym}</b>\n"
                     f"📉 ডিসকাউন্ট: <b>{diff_percent:.2f}%</b>\n"
