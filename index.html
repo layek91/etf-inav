@@ -139,6 +139,7 @@
             </div>
             <div class="row"><span>মার্কেট প্রাইস (LTP):</span><span class="val">₹${item.ltp ?? '-'}</span></div>
             <div class="row"><span>iNAV প্রাইস:</span><span class="val">₹${item.inav ?? '-'}</span></div>
+            <div class="row"><span>52-Week Low:</span><span class="val">${item.low_52w != null ? '₹' + item.low_52w : '-'}</span></div>
             <div class="row">
               <span>পার্থক্য (%):</span>
               <span class="val ${diffClass}">${diff !== null ? diffSign + diff.toFixed(2) + '%' : '-'}</span>
